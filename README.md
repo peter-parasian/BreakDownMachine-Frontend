@@ -1,4 +1,4 @@
-# BreakDownMachine — Industrial Maintenance & KYT Operations UI
+# BreakDownMachine UI
 
 A modern, role-based web application designed to streamline factory floor machine breakdown reporting, repair scheduling, digital **KYT (*Kiken Yochi Training* / Hazard Prediction)** safety workflows, and real-time **MTTR (*Mean Time to Repair*)** analytics.
 
