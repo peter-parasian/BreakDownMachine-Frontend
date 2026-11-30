@@ -62,7 +62,7 @@ Dynamic navigation, route guards, and UI permissions tailored to **6 distinct us
 
 | Dashboard & Analytics (Light Mode) | Digital KYT Safety Form (Dark Mode) |
 | :---: | :---: |
-| ![Dashboard Preview](docs/screenshots/dashboard-light.png) | ![KYT Form Preview](docs/screenshots/kyt-dark.png) |
+| <img width="1919" height="917" alt="image" src="https://github.com/user-attachments/assets/5c202458-f538-4b8c-b746-bed6bfce8ac7" /> | <img width="1919" height="920" alt="image" src="https://github.com/user-attachments/assets/0e6c2312-51eb-4f1d-816b-89bda9980230" /> |
 
 ---
 
