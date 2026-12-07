@@ -1,8 +1,16 @@
-import type { UserRole } from '$lib/types/auth';
+import type { SelfRegistrableRole, UserRole } from '$lib/types/auth';
 import type { DashboardPeriod } from '$lib/types/dashboard';
 import type { MachineStatus } from '$lib/types/master';
 
 export const ROLES: UserRole[] = [
+	'Admin',
+	'LeaderProduction',
+	'ManagerProduction',
+	'LeaderMaintenance',
+	'ManagerMaintenance'
+];
+
+export const SELF_REGISTRABLE_ROLES: SelfRegistrableRole[] = [
 	'Admin',
 	'LeaderProduction',
 	'ManagerProduction',

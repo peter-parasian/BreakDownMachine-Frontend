@@ -56,7 +56,7 @@
 					throw new Error('Departemen wajib dipilih.');
 				}
 				await authApi.createTechnician(name, Number(departmentId));
-			} else {
+			} else if (role !== 'SuperAdmin' && role !== 'Technician') {
 				const deptId = departmentId ? Number(departmentId) : null;
 				const lnId = isLeaderProduction && lineId ? Number(lineId) : null;
 				const created = await authApi.register({

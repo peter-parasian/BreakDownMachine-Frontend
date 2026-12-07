@@ -67,6 +67,9 @@ class AuthState {
 
 	async login(userName: string, password: string): Promise<UserResponse> {
 		const data = await authApi.login({ userName, password });
+		if (!data?.accessToken || !data.user) {
+			throw new Error('Respons login dari server tidak valid.');
+		}
 		this.accessToken = data.accessToken;
 		this.user = data.user;
 		this.#restored = true;

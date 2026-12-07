@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { ApiError } from '$lib/api/client';
 	import ThemeToggle from '$lib/components/ui/ThemeToggle.svelte';
 	import AuthBrandPanel from '$lib/features/auth/AuthBrandPanel.svelte';
 	import { auth } from '$lib/state/auth.svelte';
@@ -12,6 +13,7 @@
 	let showPassword = $state(false);
 	let loading = $state(false);
 	let errorMessage = $state('');
+	let errorKind = $state<'error' | 'pending'>('error');
 
 	let returnUrl = $derived.by(() => {
 		const raw = page.url.searchParams.get('returnUrl');
@@ -20,13 +22,24 @@
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
+		if (loading) return;
 		errorMessage = '';
+		errorKind = 'error';
+
+		if (!userName.trim() || !password) {
+			errorMessage = 'Username dan password wajib diisi.';
+			return;
+		}
+
 		loading = true;
 		try {
 			await auth.login(userName, password);
 			await goto(returnUrl);
 		} catch (err) {
-			errorMessage = (err as Error).message;
+			if (err instanceof ApiError && err.status === 403) {
+				errorKind = 'pending';
+			}
+			errorMessage = (err as Error).message || 'Terjadi kesalahan saat login.';
 		} finally {
 			loading = false;
 		}
@@ -38,10 +51,10 @@
 </div>
 
 <div class="min-vh-100 row g-0 bg-body">
-		<AuthBrandPanel
-			colClass="col-lg-6"
-			footerText="© {new Date().getFullYear()} BreakDownMachine Team"
-		>
+	<AuthBrandPanel
+		colClass="col-lg-6"
+		footerText="© {new Date().getFullYear()} BreakDownMachine Team"
+	>
 		<div style="max-width: 440px;">
 			<h1 class="auth-headline">Kendalikan reliabilitas mesin lini produksi secara real-time.</h1>
 			<p class="text-white-50 mb-4">Dari pelaporan kerusakan hingga evaluasi keselamatan KYT.</p>
@@ -58,16 +71,27 @@
 
 	<div class="col-12 col-lg-6 d-flex align-items-center justify-content-center p-4 p-md-5 bg-body">
 		<div style="max-width: 400px; width: 100%;">
-		<div class="d-lg-none d-flex align-items-center gap-2 mb-4">
-			<div class="app-logo"><i class="fas fa-microchip"></i></div>
-			<span class="fw-semibold">BreakDownMachine</span>
-		</div>
+			<div class="d-lg-none d-flex align-items-center gap-2 mb-4">
+				<div class="app-logo"><i class="fas fa-microchip"></i></div>
+				<span class="fw-semibold">BreakDownMachine</span>
+			</div>
 
 			<h1 class="auth-title">Sign In</h1>
 
 			{#if errorMessage}
-				<div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert">
-					<i class="fas fa-exclamation-triangle"></i>
+				<div
+					class={[
+						'alert d-flex align-items-start gap-2 py-2',
+						errorKind === 'pending' ? 'alert-warning' : 'alert-danger'
+					]}
+					role="alert"
+				>
+					<i
+						class={[
+							'fas mt-1',
+							errorKind === 'pending' ? 'fa-user-clock' : 'fa-exclamation-triangle'
+						]}
+					></i>
 					<div>{errorMessage}</div>
 				</div>
 			{/if}
@@ -82,6 +106,9 @@
 						placeholder="Masukkan username"
 						bind:value={userName}
 						autocomplete="username"
+						autocapitalize="none"
+						spellcheck="false"
+						maxlength="50"
 						required
 					/>
 				</div>
@@ -96,6 +123,7 @@
 							placeholder="Masukkan password"
 							bind:value={password}
 							autocomplete="current-password"
+							maxlength="100"
 							required
 						/>
 						<button
@@ -111,7 +139,7 @@
 
 				<button type="submit" class="btn btn-primary w-100" disabled={loading}>
 					{#if loading}
-						<span class="spinner-border spinner-border-sm"></span>Memproses...
+						<span class="spinner-border spinner-border-sm me-2"></span>Memproses...
 					{:else}
 						Sign In
 					{/if}

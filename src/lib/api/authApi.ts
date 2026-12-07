@@ -10,6 +10,7 @@ import type {
 } from '$lib/types/auth';
 import type { PagedResponse } from '$lib/types/common';
 import type { DepartmentResponse, LineResponse } from '$lib/types/master';
+import { normalizePhone } from '$lib/utils/validation';
 
 export const authApi = {
 	login(payload: LoginRequest, signal?: AbortSignal) {
@@ -19,7 +20,7 @@ export const authApi = {
 			retryOn401: false,
 			signal,
 			body: {
-				userName: payload.userName.trim(),
+				userName: payload.userName.trim().toLowerCase(), 
 				password: payload.password
 			}
 		});
@@ -33,9 +34,9 @@ export const authApi = {
 			signal,
 			body: {
 				name: payload.name.trim(),
-				userName: payload.userName.trim(),
+				userName: payload.userName.trim().toLowerCase(),
 				password: payload.password,
-				phone: payload.phone.trim(),
+				phone: normalizePhone(payload.phone),
 				role: payload.role,
 				departmentId: payload.departmentId ? Number(payload.departmentId) : null,
 				lineId: payload.lineId ? Number(payload.lineId) : null

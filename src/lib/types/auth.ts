@@ -7,6 +7,8 @@ export type UserRole =
 	| 'ManagerMaintenance'
 	| 'Technician';
 
+export type SelfRegistrableRole = Exclude<UserRole, 'SuperAdmin' | 'Technician'>;
+
 export interface UserResponse {
 	id: number;
 	name: string;
@@ -37,7 +39,7 @@ export interface AuthResponse {
 	accessToken: string;
 	tokenType: string;
 	expiresInMinutes: number;
-	refreshToken: string | null;
+	refreshToken?: string | null; 
 	user: UserResponse;
 }
 
@@ -51,7 +53,7 @@ export interface RegisterRequest {
 	userName: string;
 	password: string;
 	phone: string;
-	role: UserRole;
+	role: SelfRegistrableRole;
 	departmentId: number | null;
 	lineId: number | null;
 }
