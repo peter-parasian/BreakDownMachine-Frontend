@@ -111,6 +111,14 @@ class AuthState {
 
 		const isAdmin = role === 'Admin' || role === 'SuperAdmin';
 		if (pathname === '/dashboard' || pathname === '/notifications') return !isAdmin;
+		if (pathname === '/tracking') {
+			return (
+				role === 'LeaderProduction' ||
+				role === 'ManagerProduction' ||
+				role === 'LeaderMaintenance' ||
+				role === 'ManagerMaintenance'
+			);
+		}
 		if (
 			pathname === '/admin/business-units' ||
 			pathname === '/admin/production-lines' ||

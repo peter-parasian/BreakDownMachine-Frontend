@@ -1,6 +1,10 @@
 import type { SelfRegistrableRole, UserRole } from '$lib/types/auth';
 import type { DashboardPeriod } from '$lib/types/dashboard';
 import type { MachineStatus } from '$lib/types/master';
+import type {
+	DamageReportTrackingSummaryResponse,
+	TrackingStage
+} from '$lib/types/operations';
 
 export const ROLES: UserRole[] = [
 	'Admin',
@@ -77,3 +81,116 @@ export const DASHBOARD_PERIODS: ReadonlyArray<{ value: DashboardPeriod; label: s
 	{ value: 'Last6Months', label: '6 Bulan Terakhir' },
 	{ value: 'LastYear', label: '1 Tahun Terakhir' }
 ];
+
+export interface TrackingStageMeta {
+	value: TrackingStage;
+	shortLabel: string;
+	badgeClass: string;
+	icon: string;
+	isRejected?: boolean;
+}
+
+export const TRACKING_STAGE_META: Record<TrackingStage, TrackingStageMeta> = {
+	MenungguValidasi: {
+		value: 'MenungguValidasi',
+		shortLabel: 'Menunggu Validasi',
+		badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+		icon: 'fa-hourglass-half'
+	},
+	Ditolak: {
+		value: 'Ditolak',
+		shortLabel: 'Laporan Ditolak',
+		badgeClass: 'bg-danger-subtle text-danger-emphasis border border-danger-subtle',
+		icon: 'fa-times-circle',
+		isRejected: true
+	},
+	MenungguPenjadwalanUlang: {
+		value: 'MenungguPenjadwalanUlang',
+		shortLabel: 'Jadwalkan Ulang',
+		badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+		icon: 'fa-calendar-times'
+	},
+	MenungguPersetujuanJadwal: {
+		value: 'MenungguPersetujuanJadwal',
+		shortLabel: 'Persetujuan Jadwal',
+		badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle',
+		icon: 'fa-calendar-check'
+	},
+	MenungguKyt: {
+		value: 'MenungguKyt',
+		shortLabel: 'Pengisian KYT',
+		badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle',
+		icon: 'fa-file-medical-alt'
+	},
+	MenungguReviewKyt: {
+		value: 'MenungguReviewKyt',
+		shortLabel: 'Review KYT',
+		badgeClass: 'bg-primary-subtle text-primary-text-emphasis border border-primary-subtle',
+		icon: 'fa-clipboard-check'
+	},
+	KytDitolak: {
+		value: 'KytDitolak',
+		shortLabel: 'KYT Ditolak',
+		badgeClass: 'bg-danger-subtle text-danger-emphasis border border-danger-subtle',
+		icon: 'fa-exclamation-triangle',
+		isRejected: true
+	},
+	SedangDiperbaiki: {
+		value: 'SedangDiperbaiki',
+		shortLabel: 'Sedang Diperbaiki',
+		badgeClass: 'bg-primary-subtle text-primary-text-emphasis border border-primary-subtle',
+		icon: 'fa-wrench'
+	},
+	Selesai: {
+		value: 'Selesai',
+		shortLabel: 'Selesai',
+		badgeClass: 'bg-success-subtle text-success-emphasis border border-success-subtle',
+		icon: 'fa-check-circle'
+	}
+};
+
+export const TRACKING_STAGE_OPTIONS: TrackingStageMeta[] = Object.values(TRACKING_STAGE_META);
+
+export const TRACKING_MACRO_STEPS: ReadonlyArray<{ step: number; label: string }> = [
+	{ step: 1, label: 'Laporan & Validasi' },
+	{ step: 2, label: 'Penjadwalan' },
+	{ step: 3, label: 'Dokumen KYT' },
+	{ step: 4, label: 'Perbaikan' },
+	{ step: 5, label: 'Selesai' }
+];
+
+export function getTrackingStageMeta(stage: string): TrackingStageMeta {
+	return (
+		TRACKING_STAGE_META[stage as TrackingStage] ?? {
+			value: 'MenungguValidasi',
+			shortLabel: stage,
+			badgeClass: 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle',
+			icon: 'fa-info-circle'
+		}
+	);
+}
+
+export function resolveTrackingAction(
+	item: DamageReportTrackingSummaryResponse,
+	currentUserRole: string | undefined
+): { href: string; label: string } | null {
+	if (!currentUserRole || item.isClosed || item.waitingForRole !== currentUserRole) {
+		return null;
+	}
+
+	switch (item.currentStage) {
+		case 'MenungguValidasi':
+		case 'MenungguPenjadwalanUlang':
+			return { href: '/production/repair-schedules', label: 'Jadwalkan' };
+		case 'MenungguPersetujuanJadwal':
+		case 'MenungguKyt':
+		case 'KytDitolak':
+			return { href: '/maintenance/pending-approvals', label: 'Proses KYT' };
+		case 'MenungguReviewKyt':
+			return { href: '/maintenance/kyt-reviews', label: 'Review KYT' };
+		case 'SedangDiperbaiki':
+			return { href: '/maintenance/completed-repairs', label: 'Selesaikan' };
+		default:
+			return null;
+	}
+}

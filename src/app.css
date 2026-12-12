@@ -948,3 +948,104 @@ b {
 		transform: scaleX(0);
 	}
 }
+
+/* ---------- 17. Tracking Stepper & Audit Timeline ---------- */
+.app-stepper {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+.app-stepper-bar {
+	flex: 1 1 0;
+	height: 0.35rem;
+	border-radius: 999px;
+	background: var(--bs-border-color);
+	transition: background-color 0.15s ease;
+}
+.app-stepper-bar.is-done {
+	background: var(--bs-success);
+}
+.app-stepper-bar.is-active {
+	background: var(--bs-primary);
+}
+.app-stepper-bar.is-rejected {
+	background: var(--bs-danger);
+}
+
+.app-step-nodes {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 0.5rem;
+}
+.app-step-node {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+.app-step-node-label {
+	font-size: 0.75rem;
+	color: var(--bs-secondary-color);
+	line-height: 1.25;
+}
+.app-step-node.is-current .app-step-node-label {
+	color: var(--bs-body-color);
+	font-weight: 600;
+}
+
+.app-timeline {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding-left: 1.75rem;
+}
+.app-timeline::before {
+	content: '';
+	position: absolute;
+	left: 0.5625rem;
+	top: 0.35rem;
+	bottom: 0.35rem;
+	width: 2px;
+	background: var(--bs-border-color);
+}
+.app-timeline-item {
+	position: relative;
+}
+.app-timeline-dot {
+	position: absolute;
+	left: -1.75rem;
+	top: 0.15rem;
+	display: grid;
+	place-items: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	border-radius: 50%;
+	font-size: 0.625rem;
+	background: var(--bs-body-bg);
+	border: 2px solid var(--bs-border-color);
+	color: var(--bs-secondary-color);
+}
+.app-timeline-item.is-done .app-timeline-dot {
+	background: var(--bs-success-bg-subtle);
+	border-color: var(--bs-success);
+	color: var(--bs-success-text-emphasis);
+}
+.app-timeline-item.is-rejected .app-timeline-dot {
+	background: var(--bs-danger-bg-subtle);
+	border-color: var(--bs-danger);
+	color: var(--bs-danger-text-emphasis);
+}
+.app-timeline-item.is-waiting .app-timeline-dot {
+	background: var(--bs-warning-bg-subtle);
+	border-color: var(--bs-warning);
+	color: var(--bs-warning-text-emphasis);
+}
+.app-timeline-notes {
+	margin-top: 0.375rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.5rem;
+	border: 1px solid var(--bs-border-color);
+	background: var(--bs-tertiary-bg);
+	font-size: 0.8125rem;
+	white-space: pre-line;
+}

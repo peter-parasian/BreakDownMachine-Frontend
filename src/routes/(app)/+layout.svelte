@@ -18,6 +18,7 @@
 		'/': { section: 'Workspace', title: 'Home' },
 		'/dashboard': { section: 'Analitik', title: 'Dashboard' },
 		'/notifications': { section: 'Komunikasi', title: 'Notifikasi' },
+		'/tracking': { section: 'Operasional', title: 'Pelacakan Kasus' },
 		'/admin/business-units': { section: 'Administrasi', title: 'Unit Bisnis' },
 		'/admin/production-lines': { section: 'Administrasi', title: 'Lini Produksi' },
 		'/admin/machines': { section: 'Administrasi', title: 'Mesin' },

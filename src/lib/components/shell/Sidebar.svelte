@@ -133,6 +133,9 @@
 					{#if role === 'ManagerMaintenance'}
 						{@render navItem('/maintenance/kyt-reviews', 'fa-tasks', 'Persetujuan KYT', 0, '')}
 					{/if}
+					{#if role === 'LeaderProduction' || role === 'ManagerProduction' || role === 'LeaderMaintenance' || role === 'ManagerMaintenance'}
+						{@render navItem('/tracking', 'fa-route', 'Pelacakan Kasus', 0, '')}
+					{/if}
 				</ul>
 			{/if}
 		{/if}

@@ -3,6 +3,8 @@ import type { CursorPagedResponse } from '$lib/types/common';
 import type {
 	CreateKytReportRequest,
 	DamageReportResponse,
+	DamageReportTrackingDetailResponse,
+	DamageReportTrackingSummaryResponse,
 	KytReportResponse,
 	NotificationResponse,
 	RepairLogResponse,
@@ -37,6 +39,23 @@ export const operationsApi = {
 			method: 'POST',
 			body: { reason: reason.trim() }
 		});
+	},
+
+	getDamageReportTracking(filter: Record<string, unknown> = {}, signal?: AbortSignal) {
+		return api<CursorPagedResponse<DamageReportTrackingSummaryResponse>>(
+			'/api/v1/damage-reports/tracking',
+			{
+				query: filter,
+				signal
+			}
+		);
+	},
+
+	getDamageReportTrackingDetail(reportId: number, signal?: AbortSignal) {
+		return api<DamageReportTrackingDetailResponse>(
+			`/api/v1/damage-reports/${reportId}/tracking`,
+			{ signal }
+		);
 	},
 
 	getRepairSchedules(filter: Record<string, unknown> = {}, signal?: AbortSignal) {
